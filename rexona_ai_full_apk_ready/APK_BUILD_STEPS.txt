@@ -1,0 +1,17 @@
+HOW TO TURN THIS INTO APK
+
+A real APK was not compiled in this chat environment because Android build tools/Gradle are not available here.
+
+Option A - Install like an app on Android:
+1. Upload the folder to GitHub Pages, Netlify, Vercel, or another HTTPS host.
+2. Open the website on Chrome Android.
+3. Tap the three-dot menu.
+4. Tap Add to Home screen / Install app.
+
+Option B - Generate APK/AAB:
+1. Host the folder online using HTTPS.
+2. Go to PWABuilder.com.
+3. Enter your website URL.
+4. Click Package for Stores.
+5. Choose Android.
+6. Download the generated APK/AAB.

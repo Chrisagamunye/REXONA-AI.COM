@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="REXONA AI chat assistant with login, chat history, themes, file upload, and API support.">
+  <title>REXONA AI</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2300ffd0' rx='18'/><text x='50' y='63' text-anchor='middle' font-size='48' fill='black' font-family='Arial' font-weight='800'>R</text></svg>">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00ff9d">
+
+  <!-- Keep this library/API exactly available for your original JavaScript logic -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+</head>
+
+<body>
+
+  <!-- LOGIN / CREATE ACCOUNT SCREEN -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">R</div>
+
+      <h1>REXONA AI</h1>
+      <p id="authSubtitle">Create your account</p>
+
+      <div id="signupFields">
+        <label>DISPLAY NAME</label>
+        <input type="text" id="displayNameInput" placeholder="Your name">
+      </div>
+
+      <label>EMAIL</label>
+      <input type="email" id="emailInput" placeholder="you@example.com">
+
+      <label>PASSWORD</label>
+      <input type="password" id="passwordInput" placeholder="Min 6 characters">
+
+      <button id="authMainBtn" class="primary-auth-btn" type="button">Create Account</button>
+
+      <p class="switch-auth">
+        <span id="switchText">Already have an account?</span>
+        <button id="switchAuthBtn" type="button">Sign In</button>
+      </p>
+
+      <div class="or-line"><span>or</span></div>
+
+      <button id="guestBtn" class="guest-btn" type="button">Continue as Guest</button>
+
+      <p class="auth-footer">
+        Powered by <strong>Claude AI</strong> • Built by <strong>REXONA</strong>
+      </p>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app-shell hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-logo">R</div>
+        <div>
+          <h1>REXONA AI</h1>
+          <p>Powered by Claude • Built for you</p>
+        </div>
+      </div>
+
+      <div class="user-card">
+        <div class="small-avatar" id="sidebarAvatar">G</div>
+        <div>
+          <strong id="sidebarName">Guest (not signed in)</strong>
+          <p id="sidebarMode">Browsing as guest</p>
+        </div>
+        <button id="logoutBtn" type="button" title="Logout">×</button>
+      </div>
+
+      <button id="newChatBtn" class="new-chat-btn" type="button">✦ New Chat</button>
+
+      <div class="history-section">
+        <div class="section-title">TODAY</div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="side-actions">
+          <button id="exportBtn" type="button">↧ Export</button>
+          <button id="clearChatBtn" type="button">🗑 Clear</button>
+          <button id="voiceBtn" type="button">🔇 Voice</button>
+          <button id="stopBtn" type="button">■ Stop</button>
+        </div>
+<button id="themeToggleBtn" class="theme-open-btn" type="button">🎨 Midnight</button>
+
+        <div class="footer-card">
+          <strong>REXONA AI</strong>
+          <small>Partnered by Claude AI • © 2026</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CHAT MAIN -->
+    <main class="chat-main">
+      <header class="chat-topbar">
+        <div>
+          <h2 id="chatTitle">New Chat</h2>
+          <p>Ask anything • Code • Images • Files</p>
+        </div>
+
+        <div class="ready-pill">Ready</div>
+      </header>
+
+      <section id="messages" class="messages"></section>
+
+      <div class="composer">
+        <button id="fileBtn" type="button" class="attach-btn" onclick="document.getElementById('fileInput').click()">🔗</button>
+        <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.txt" style="display:none;">
+
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Type a message... (Shift+Enter for new line)"
+          autocomplete="off"
+        >
+
+        <button id="micBtn" type="button" title="Voice input" class="mini-hidden">🎤</button>
+        <button id="speakBtn" type="button" title="Read response" class="mini-hidden">🔊</button>
+        <button id="sendBtn" type="button">➤</button>
+      </div>
+    </main>
+
+    <!-- THEME PANEL -->
+    <aside id="themePanel" class="theme-panel">
+      <div class="theme-header">
+        <h3>CHOOSE THEME</h3>
+        <button id="closeThemeBtn" type="button">×</button>
+      </div>
+
+      <div class="theme-grid">
+        <button class="theme-card active" type="button" data-theme="midnight">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Midnight</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="light">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Light</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="cyberpunk">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Cyberpunk</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="ocean">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Ocean</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="sunset">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Sunset</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="forest">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Forest</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="violet">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Violet</strong>
+        </button>
+
+        <button class="theme-card" type="button" data-theme="rose">
+          <span class="swatches"><i></i><i></i><i></i></span>
+          <strong>Rose</strong>
+        </button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- COMPATIBILITY SETTINGS MODAL: kept hidden so your original script/API IDs still exist -->
+  <button class="settings-btn hidden-settings-btn" id="settingsBtn" type="button">⚙️</button>
+
+  <div id="settingsModal" class="settings-modal">
+    <div class="settings-content">
+      <h2>⚙️ Settings</h2>
+
+      <!-- API KEY INPUT KEPT. Your script still uses document.getElementById('apiKey') -->
+      <div class="color-setting">
+        <label>OpenAI API Key</label>
+        <input type="password" id="apiKeyOld" placeholder="Paste API key here">
+      </div>
+
+      <div class="color-setting">
+        <label>Email</label>
+        <input type="email" id="userEmail" placeholder="Enter your email">
+      </div>
+
+      <div class="color-setting">
+        <label>User Message Color</label>
+        <div class="color-input-group">
+          <input type="color" id="userMsgColor" value="#006b9f">
+          <input type="text" class="color-hex" id="userMsgColorHex" value="#006B9F" readonly>
+        </div>
+      </div>
+
+      <div class="color-setting">
+        <label>User Message Text Color</label>
+        <div class="color-input-group">
+          <input type="color" id="userTextColor" value="#ffffff">
+          <input type="text" class="color-hex" id="userTextColorHex" value="#FFFFFF" readonly>
+        </div>
+      </div>
+
+      <div class="color-setting">
+        <label>AI Response Box Color</label>
+        <div class="color-input-group">
+          <input type="color" id="aiBgColor" value="#002d1f">
+          <input type="text" class="color-hex" id="aiBgColorHex" value="#002D1F" readonly>
+        </div>
+      </div>
+
+      <div class="color-setting">
+        <label>AI Response Text Color</label>
+        <div class="color-input-group">
+          <input type="color" id="aiTextColor" value="#ffffff">
+          <input type="text" class="color-hex" id="aiTextColorHex" value="#FFFFFF" readonly>
+        </div>
+      </div>
+
+      <div class="color-setting">
+        <label>Header/Button Color</label>
+        <div class="color-input-group">
+          <input type="color" id="headerColor" value="#00ffae">
+          <input type="text" class="color-hex" id="headerColorHex" value="#00FFAE" readonly>
+        </div>
+      </div>
+
+      <div class="color-setting">
+        <label>Input Language</label>
+        <select id="inputLanguage">
+          <option value="en">English</option>
+          <option value="pidgin">Pidgin English</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="it">Italian</option>
+          <option value="pt">Portuguese</option>
+          <option value="ja">Japanese</option>
+          <option value="zh">Chinese</option>
+          <option value="ko">Korean</option>
+          <option value="ar">Arabic</option>
+          <option value="ru">Russian</option>
+          <option value="hi">Hindi</option>
+        </select>
+      </div>
+
+      <div class="color-setting">
+        <label>Output Language</label>
+        <select id="outputLanguage">
+          <option value="en">English</option>
+          <option value="pidgin">Pidgin English</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="it">Italian</option>
+          <option value="pt">Portuguese</option>
+          <option value="ja">Japanese</option>
+          <option value="zh">Chinese</option>
+          <option value="ko">Korean</option>
+          <option value="ar">Arabic</option>
+          <option value="ru">Russian</option>
+          <option value="hi">Hindi</option>
+        </select>
+      </div>
+
+      <div class="settings-buttons">
+        <button class="reset-btn" id="resetBtn" type="button">Reset to Default</button>
+        <button class="save-btn" id="saveBtn" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- DELETE CHAT MODAL -->
+  <div id="deleteChatModal" class="delete-modal">
+    <div class="delete-card">
+      <div class="delete-icon">🗑</div>
+      <h3>Delete chat?</h3>
+      <p id="deleteChatText">This will permanently delete this chat from this browser.</p>
+
+      <div class="delete-actions">
+        <button id="cancelDeleteBtn" type="button" class="cancel-delete">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNDO DELETE TOAST -->
+  <div id="deleteToast" class="delete-toast">
+    <span>Chat deleted</span>
+    <button id="undoDeleteBtn" type="button">Undo</button>
+  </div>
+<script src="script.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+      });
+    }
+  </script>
+</body>
+</html>
